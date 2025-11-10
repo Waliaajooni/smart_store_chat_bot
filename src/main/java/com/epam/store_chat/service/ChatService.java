@@ -1,5 +1,8 @@
 package com.epam.store_chat.service;
 
+import com.epam.store_chat.model.Customer;
+import com.epam.store_chat.model.Product;
+import com.epam.store_chat.model.Sale;
 import com.epam.store_chat.repository.ProductRepository;
 import com.google.genai.Chat;
 import com.google.genai.Client;
@@ -10,6 +13,9 @@ import com.google.genai.types.Part;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +34,7 @@ public class ChatService {
             "- sale_orders (auto-generated join table) columns: sale_sale_id, orders_order_item_id \n" +
             "2. Constraints:\n" +
             "- Use only the specified columns and do not add any columns nor the foreign key columns which are not mentioned"+
+            "- give all the columns of required table strictly in order " +
             "- Consider only these department : Electronics,Audio,Furniture,Health,Kitchen,Computers,Travel,Appliances";
 
     Client chatClient = Client.builder().apiKey(API_KEY).build();
@@ -78,6 +85,58 @@ public class ChatService {
         return result;
     }
 
+    public Map<String, List<Object>> extractResponse(String query) {
+        Map<String, List<Object>> result = new HashMap<>();
+        Map<String, List<Object[]>> queryResponse = extractQueryResponse(query);
+        List<Object[]> rows = new ArrayList<>();
+        String type = "";
+
+        for (Map.Entry<String, List<Object[]>> entry : queryResponse.entrySet()) {
+            type = entry.getKey();
+            rows = entry.getValue();
+        }
+
+        type = type.toLowerCase();
+
+        List<Object> results = new ArrayList<>();
+
+        for (Object[] row : rows) {
+            switch (type) {
+                case "product":
+                    Product product = new Product();
+                    product.setProductId(((Number) row[0]).longValue());
+                    product.setName((String) row[1]);
+                    product.setProductDesc((String) row[2]);
+                    product.setPrice(((Number) row[3]).doubleValue());
+                    product.setDepartment((String) row[4]);
+                    product.setBrand((String) row[5]);
+                    product.setStockQuantity(((Number) row[6]).longValue());
+                    results.add(product);
+                    break;
+                case "sale":
+                    Sale sale = new Sale();
+                    sale.setSaleId(((Number) row[0]).longValue());
+                    sale.setSaleDate(((Date) row[1]).toLocalDate());
+                    sale.setTotalAmount(((Number) row[2]).doubleValue());
+                    results.add(sale);
+                    break;
+
+                case "customer" :
+                    Customer customer = new Customer(
+                            ((Number) row[0]).longValue(),
+                            (String) row[1],
+                            (String) row[2]
+                    );
+                    results.add(customer);
+                    break;
+            }
+        }
+
+        result.put(type, results);
+
+        return result;
+    }
+
     private String getProductTableColumns() {
         return  "prod_id, name, prod_desc, double price, department, brand, stock_quantity";
     }
@@ -91,6 +150,6 @@ public class ChatService {
     }
 
     private String getOrderItemsColumns() {
-        return "order_item_id, quantity, sub_total,unit_price, @JoinColumn(name = \"product_id\") Product product";
+        return "order_item_id, quantity, sub_total,unit_price, @JoinColumn(name = \"product_id\") Long product_id";
     }
 }

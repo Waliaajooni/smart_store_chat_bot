@@ -4,11 +4,13 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
+@Setter
 public class Product {
 
     Product(String name, String productDesc, double price, String department, String brand, Long stockQuantity) {
@@ -20,13 +22,15 @@ public class Product {
         this.stockQuantity = stockQuantity;
     }
 
-    Product(Long productId, String name, String productDesc, double price, String department, String brand) {
+
+    Product(Long productId, String brand, String department, String name, double price, String productDesc, long stockQuantity) {
         this.productId = productId;
         this.name = name;
         this.productDesc = productDesc;
         this.price = price;
         this.department = department;
         this.brand = brand;
+        this.stockQuantity = stockQuantity;
     }
 
     @Id
@@ -44,5 +48,7 @@ public class Product {
     private String brand;
 
     @Column(name = "stock_quantity")
-    private Long stockQuantity;
+    private long stockQuantity;
+
+
 }

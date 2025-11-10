@@ -23,6 +23,12 @@ public class Sale {
         this.orders = orders;
     }
 
+    public Sale(Long saleId, LocalDate saleDate, Double totalAmount) {
+        this.saleId = saleId;
+        this.saleDate = saleDate;
+        this.totalAmount = totalAmount;
+    }
+
     public Sale(Double totalAmount, Customer customer, List<OrderItems> orders) {
         this.totalAmount = totalAmount;
         this.customer = customer;

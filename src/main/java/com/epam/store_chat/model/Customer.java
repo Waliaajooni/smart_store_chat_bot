@@ -25,6 +25,12 @@ public class Customer {
         this.gender = gender;
     }
 
+    public Customer(Long customerId, String customerName, String gender) {
+        this.customerId = customerId;
+        this.customerName = customerName;
+        this.gender = gender;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long customerId;
