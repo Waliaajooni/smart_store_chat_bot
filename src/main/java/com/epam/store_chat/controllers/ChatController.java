@@ -1,6 +1,5 @@
 package com.epam.store_chat.controllers;
 
-import com.epam.store_chat.model.Product;
 import com.epam.store_chat.service.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -19,7 +19,7 @@ public class ChatController {
     ChatService chatService;
 
     @GetMapping("/chat")
-    public ResponseEntity<List<Object>> getQueryResponse(@RequestParam String query) {
+    public ResponseEntity<Map<String,List<Object[]>>> getQueryResponse(@RequestParam String query) {
         return ResponseEntity.ok(chatService.extractQueryResponse(query));
     }
 }

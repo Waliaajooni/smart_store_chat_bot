@@ -19,7 +19,7 @@ public class ProductRepository {
         return query.getResultList();
     }
 
-    public List<Object> generateResultsForQuery(String subQuery) {
+    public List<Object[]> generateResultsForQuery(String subQuery) {
         Query query = entityManager.createNativeQuery(subQuery);
         return query.getResultList();
     }

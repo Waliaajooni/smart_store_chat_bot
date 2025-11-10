@@ -10,7 +10,9 @@ import com.google.genai.types.Part;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ChatService {
@@ -25,7 +27,8 @@ public class ChatService {
             "- order_items table columns:" + getOrderItemsColumns()+ "\n" +
             "- sale_orders (auto-generated join table) columns: sale_sale_id, orders_order_item_id \n" +
             "2. Constraints:\n" +
-            "- Use only the specified columns and do not add any columns nor the foreign key columns which are not mentioned";
+            "- Use only the specified columns and do not add any columns nor the foreign key columns which are not mentioned"+
+            "- Consider only these department : Electronics,Audio,Furniture,Health,Kitchen,Computers,Travel,Appliances";
 
     Client chatClient = Client.builder().apiKey(API_KEY).build();
 
@@ -39,26 +42,40 @@ public class ChatService {
     @Autowired
     ProductRepository productRepo;
 
-
     public String getResponse(String query) {
 
         String prompt = "Provide the exact SQL query only nothing else for " + query;
         GenerateContentResponse response = chat.sendMessage(prompt);
 
-        System.out.println(response.text());
-
         return response.text();
     }
 
-    public List<Object> extractQueryResponse(String query) {
+    private String getObjectType(String response) {
+        String[] words = response.split("\\s+");
+        String type = "";
+
+        for (int i = 0; i < words.length; i++) {
+            if (words[i].equalsIgnoreCase("FROM")) {
+                type = words[i+1];
+                break;
+            }
+        }
+
+        return type;
+    }
+
+    public Map<String, List<Object[]>> extractQueryResponse(String query) {
         String dynamicQuery = getResponse(query);
+        Map<String, List<Object[]>> result = new HashMap<>();
 
         int selectIndex = dynamicQuery.toUpperCase().indexOf("SELECT");
         int semicolonIndex = dynamicQuery.indexOf(";");
 
         dynamicQuery = dynamicQuery.substring(selectIndex, semicolonIndex);
+        List<Object[]> rows = productRepo.generateResultsForQuery(dynamicQuery);
+        result.put(getObjectType(dynamicQuery), rows);
 
-        return productRepo.generateResultsForQuery(dynamicQuery);
+        return result;
     }
 
     private String getProductTableColumns() {
@@ -70,8 +87,7 @@ public class ChatService {
     }
 
     private String getSaleTableColumns() {
-//        return  "Long prod_id, name, prod_desc, double price, department, brand, stock_quantity";
-        return "sale_id, LocalDate sale_date, Double total_price, @ManyToOne(cascade = CascadeType.PERSIST) @JoinColumn(name = customer_id) Customer customer_id, @OneToMany(cascade = CascadeType.PERSIST) List<order_items> orders";
+        return "sale_id, LocalDate sale_date, Double total_price, @ManyToOne(cascade = CascadeType.PERSIST) @JoinColumn(name = customer_id) Long customer_id, @OneToMany(cascade = CascadeType.PERSIST) List<order_items> orders";
     }
 
     private String getOrderItemsColumns() {
