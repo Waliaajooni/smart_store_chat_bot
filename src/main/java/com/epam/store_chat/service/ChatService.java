@@ -3,6 +3,7 @@ package com.epam.store_chat.service;
 import com.epam.store_chat.model.Customer;
 import com.epam.store_chat.model.Product;
 import com.epam.store_chat.model.Sale;
+import com.epam.store_chat.repository.CustomerRepo;
 import com.epam.store_chat.repository.ProductRepository;
 import com.google.genai.Chat;
 import com.google.genai.Client;
@@ -15,10 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class ChatService {
@@ -48,6 +46,9 @@ public class ChatService {
 
     @Autowired
     ProductRepository productRepo;
+
+    @Autowired
+    CustomerRepo customerRepo;
 
     public String getResponse(String query) {
 
@@ -118,16 +119,30 @@ public class ChatService {
                     sale.setSaleId(((Number) row[0]).longValue());
                     sale.setSaleDate(((Date) row[1]).toLocalDate());
                     sale.setTotalAmount(((Number) row[2]).doubleValue());
+                    Optional<Customer> customer = customerRepo.findById(((Number) row[0]).longValue());
+                    sale.setCustomer(customer.orElse(null));
                     results.add(sale);
                     break;
 
                 case "customer" :
-                    Customer customer = new Customer(
+                    Customer queryCustomer = new Customer(
                             ((Number) row[0]).longValue(),
                             (String) row[1],
                             (String) row[2]
                     );
-                    results.add(customer);
+
+                    List<Sale> customerSales = new ArrayList<>();
+                    List<Object[]> customerSalesObjects = customerRepo.findSalesByCustomerId(((Number) row[0]).longValue());
+                    for (Object[] saleObject : customerSalesObjects) {
+                        Sale saleObj = new Sale();
+                        saleObj.setSaleId(((Number) saleObject[0]).longValue());
+                        saleObj.setSaleDate(((Date) saleObject[1]).toLocalDate());
+                        saleObj.setTotalAmount(((Number) saleObject[2]).doubleValue());
+                        customerSales.add(saleObj);
+                    }
+                    queryCustomer.setSales(customerSales);
+
+                    results.add(queryCustomer);
                     break;
             }
         }
