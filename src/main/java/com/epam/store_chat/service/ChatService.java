@@ -5,6 +5,7 @@ import com.epam.store_chat.model.Product;
 import com.epam.store_chat.model.Sale;
 import com.epam.store_chat.repository.CustomerRepo;
 import com.epam.store_chat.repository.ProductRepository;
+import com.epam.store_chat.repository.SaleRepository;
 import com.google.genai.Chat;
 import com.google.genai.Client;
 import com.google.genai.types.Content;
@@ -49,6 +50,9 @@ public class ChatService {
 
     @Autowired
     CustomerRepo customerRepo;
+
+    @Autowired
+    SaleRepository saleRepo;
 
     public String getResponse(String query) {
 
@@ -119,8 +123,9 @@ public class ChatService {
                     sale.setSaleId(((Number) row[0]).longValue());
                     sale.setSaleDate(((Date) row[1]).toLocalDate());
                     sale.setTotalAmount(((Number) row[2]).doubleValue());
-                    Optional<Customer> customer = customerRepo.findById(((Number) row[0]).longValue());
-                    sale.setCustomer(customer.orElse(null));
+                    Customer customer = new Customer();
+                    customer.setCustomerId(((Number) row[3]).longValue());
+                    sale.setCustomer(customer);
                     results.add(sale);
                     break;
 
