@@ -130,24 +130,50 @@ public class ChatService {
                     break;
 
                 case "customer" :
-                    Customer queryCustomer = new Customer(
-                            ((Number) row[0]).longValue(),
-                            (String) row[1],
-                            (String) row[2]
-                    );
+                    Long customerId = ((Number) row[0]).longValue();
 
-                    List<Sale> customerSales = new ArrayList<>();
-                    List<Object[]> customerSalesObjects = customerRepo.findSalesByCustomerId(((Number) row[0]).longValue());
-                    for (Object[] saleObject : customerSalesObjects) {
-                        Sale saleObj = new Sale();
-                        saleObj.setSaleId(((Number) saleObject[0]).longValue());
-                        saleObj.setSaleDate(((Date) saleObject[1]).toLocalDate());
-                        saleObj.setTotalAmount(((Number) saleObject[2]).doubleValue());
-                        customerSales.add(saleObj);
+                    Customer existingCustomer = null;
+                    for (Object obj : results) {
+                        Customer c = (Customer) obj;
+                        if (c.getCustomerId().equals(customerId)) {
+                            existingCustomer = c;
+                            break;
+                        }
                     }
-                    queryCustomer.setSales(customerSales);
 
-                    results.add(queryCustomer);
+                    if (existingCustomer == null) {
+                        existingCustomer = new Customer(
+                                customerId,
+                                (String) row[1],
+                                (String) row[2]
+                        );
+                        existingCustomer.setSales(new ArrayList<>());
+                        results.add(existingCustomer);
+                    }
+
+                    if (row.length > 3 && row[3] != null) {
+                        // Sale data included in this same row → attach directly
+                        Sale saleObj = new Sale();
+                        saleObj.setSaleId(((Number) row[3]).longValue());
+                        saleObj.setSaleDate(((Date) row[4]).toLocalDate());
+                        saleObj.setTotalAmount(((Number) row[5]).doubleValue());
+                        existingCustomer.getSales().add(saleObj);
+
+                    } else {
+                        if (existingCustomer.getSales().isEmpty()) {
+                            List<Object[]> customerSalesObjects =
+                                    customerRepo.findSalesByCustomerId(customerId);
+
+                            for (Object[] saleObject : customerSalesObjects) {
+                                Sale saleObj = new Sale();
+                                saleObj.setSaleId(((Number) saleObject[0]).longValue());
+                                saleObj.setSaleDate(((Date) saleObject[1]).toLocalDate());
+                                saleObj.setTotalAmount(((Number) saleObject[2]).doubleValue());
+                                existingCustomer.getSales().add(saleObj);
+                            }
+                        }
+                    }
+
                     break;
             }
         }
