@@ -23,7 +23,7 @@ import java.util.*;
 public class ChatService {
 
 //    @Value("${gemini.api.key}")
-    String API_KEY = "AIzaSyDJ7X2yVlwECsN0w1rj-6In4ErQkAlBKzY";
+    String API_KEY = "XXXXXX";
 
     String dbSchema = "1. Tables already created and their confirmed columns:\n" +
             "- product table columns: "+ getProductTableColumns()+ "\n" +
