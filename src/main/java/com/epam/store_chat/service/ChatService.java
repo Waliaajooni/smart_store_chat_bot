@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 public class ChatService {
 
 //    @Value("gemini.api-key")
-    String API_KEY = "AIzaSyDJ7X2yVlwECsN0w1rj-6In4ErQkAlBKzY";
+    String API_KEY = "XXXXX";
 
     Client chatClient = Client.builder().apiKey(API_KEY).build();
 
