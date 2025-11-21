@@ -173,7 +173,11 @@ public class ChatService {
                             }
                         }
                     }
+                    break;
 
+                default:
+                    type = "text";
+                    results.add(row[0]);
                     break;
             }
         }
