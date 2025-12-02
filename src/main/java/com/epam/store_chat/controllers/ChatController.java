@@ -22,4 +22,9 @@ public class ChatController {
     public ResponseEntity<Map<String,List<Object>>> getQueryResponse(@RequestParam String query) {
         return ResponseEntity.ok(chatService.extractResponse(query));
     }
+
+    @GetMapping("/chat1")
+    public ResponseEntity<Map<String,List<Object>>> getQueryResponse1(@RequestParam String query) {
+        return ResponseEntity.ok(chatService.extractResponse1(query));
+    }
 }

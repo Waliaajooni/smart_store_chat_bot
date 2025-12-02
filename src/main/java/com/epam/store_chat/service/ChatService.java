@@ -12,6 +12,8 @@ import com.google.genai.types.Content;
 import com.google.genai.types.GenerateContentConfig;
 import com.google.genai.types.GenerateContentResponse;
 import com.google.genai.types.Part;
+import jakarta.persistence.Tuple;
+import jakarta.persistence.TupleElement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -89,6 +91,55 @@ public class ChatService {
 
         return result;
     }
+
+    public Map<String, List<Tuple>> extractQueryResponse1(String query) {
+        String dynamicQuery = getResponse(query);
+        Map<String, List<Tuple>> result = new HashMap<>();
+
+        int selectIndex = dynamicQuery.toUpperCase().indexOf("SELECT");
+        int semicolonIndex = dynamicQuery.indexOf(";");
+
+        dynamicQuery = dynamicQuery.substring(selectIndex, semicolonIndex);
+        List<Tuple> rows = productRepo.generateResultsForQuery1(dynamicQuery);
+        result.put(getObjectType(dynamicQuery), rows);
+
+        return result;
+    }
+
+
+    public Map<String, List<Object>> extractResponse1(String query) {
+
+        Map<String, List<Object>> result = new HashMap<>();
+        Map<String, List<Tuple>> queryResponse = extractQueryResponse1(query);
+
+        String type = "";
+        List<Tuple> rows = new ArrayList<>();
+
+        for (Map.Entry<String, List<Tuple>> entry : queryResponse.entrySet()) {
+            type = entry.getKey().toLowerCase();
+            rows = entry.getValue();
+        }
+
+        List<Object> finalResults = new ArrayList<>();
+
+        for (Tuple tuple : rows) {
+
+            Map<String, Object> dynamicRow = new LinkedHashMap<>();
+            for (TupleElement<?> element : tuple.getElements()) {
+
+                String colName = element.getAlias();   // column/alias name
+                Object value = tuple.get(colName);     // value
+
+                dynamicRow.put(colName, value);
+            }
+
+            finalResults.add(dynamicRow);
+        }
+
+        result.put(type, finalResults);
+        return result;
+    }
+
 
     public Map<String, List<Object>> extractResponse(String query) {
         Map<String, List<Object>> result = new HashMap<>();
