@@ -46,6 +46,7 @@ public class Product {
     private double price;
     private String department;
     private String brand;
+    private Integer store;
 
     @Column(name = "stock_quantity")
     private long stockQuantity;

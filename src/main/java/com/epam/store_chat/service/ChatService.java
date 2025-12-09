@@ -239,7 +239,7 @@ public class ChatService {
     }
 
     private String getProductTableColumns() {
-        return  "prod_id, name, prod_desc, double price, department, brand, stock_quantity";
+        return  "prod_id, name, prod_desc, double price, department, brand, int store, stock_quantity";
     }
 
     private String getCustomerTableColumns() {
